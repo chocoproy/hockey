@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Partido Despedida de Año — Hockey 3-5-2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" data-route-mode="public">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-badge">🏑 DESPEDIDA DE AÑO</span>
+          <h1 id="eventTitle">Partido de Hockey — Fin de Año</h1>
+          <p id="eventMeta" class="event-meta">Sábado • 19:00 hs • Cancha Sintética</p>
+        </div>
+        <div class="status-group">
+          <div id="syncBadge" class="sync-badge sync-local" title="Estado de conexión">
+            <span class="dot"></span>
+            <span id="syncText">Modo Local</span>
+          </div>
+          <div class="counter-pill">
+            <strong id="confirmedCount">0</strong> / 22 confirmados
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Barra exclusiva de Modo Desarrollo (/choco) - No existe en el DOM público -->
+    <section id="devPanel" class="dev-panel hidden">
+      <div class="container">
+        <div class="dev-banner">
+          <div>
+            <span class="dev-tag">MODO DESARROLLO (/choco)</span>
+            <strong>Panel de Control del Organizador</strong>
+          </div>
+          <div class="dev-actions">
+            <button id="btnEventSettings" class="btn btn-outline">⚙️ Datos del Partido</button>
+            <button id="btnCloudConfig" class="btn btn-outline">☁️ Conectar Nube (Firebase)</button>
+            <button id="btnCopyWhatsapp" class="btn btn-whatsapp">📲 Copiar WhatsApp</button>
+            <button id="btnViewPublic" class="btn btn-ghost">👁️ Ver como Invitado</button>
+          </div>
+        </div>
+
+        <form id="addPlayerForm" class="add-form">
+          <div class="form-field grow">
+            <label for="playerName">Nombre / Apodo del jugador</label>
+            <input type="text" id="playerName" placeholder="Ej: Choco, Tincho, Fede..." required autocomplete="off" />
+          </div>
+          <div class="form-field">
+            <label for="playerTeam">Equipo / Cancha</label>
+            <select id="playerTeam">
+              <option value="auto">Automático (Balancear)</option>
+              <option value="A">Equipo A (Celeste)</option>
+              <option value="B">Equipo B (Naranja)</option>
+              <option value="bench">Banco de Suplentes</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="playerLine">Línea (3-5-2)</label>
+            <select id="playerLine">
+              <option value="auto">Cualquier puesto libre</option>
+              <option value="GK">Arquero (1)</option>
+              <option value="DEF">Defensa (3)</option>
+              <option value="MID">Mediocampo (5)</option>
+              <option value="FWD">Delantera (2)</option>
+            </select>
+          </div>
+          <div class="form-field small">
+            <label for="playerNumber">N° (opc.)</label>
+            <input type="number" id="playerNumber" min="1" max="99" placeholder="10" />
+          </div>
+          <button type="submit" class="btn btn-primary">+ Confirmar Jugador</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Contenido Principal: 2 Canchas en 3-5-2 -->
+    <main class="container main-content">
+      <div class="pitches-grid">
+        <!-- Cancha A -->
+        <article class="pitch-card">
+          <div class="pitch-header team-a-header">
+            <div>
+              <h2 id="teamAName">Equipo A — Celeste</h2>
+              <span class="formation-tag">Formación 3-5-2</span>
+            </div>
+            <span class="team-count"><strong id="countA">0</strong>/11</span>
+          </div>
+          <div class="hockey-pitch" id="pitchA" data-team="A">
+            <!-- Líneas reglamentarias de hockey sobre césped -->
+            <div class="pitch-border"></div>
+            <div class="pitch-halfway"></div>
+            <div class="pitch-23 top-23"></div>
+            <div class="pitch-23 bottom-23"></div>
+            <div class="pitch-d top-d"></div>
+            <div class="pitch-d bottom-d"></div>
+            <div class="pitch-goal top-goal"></div>
+            <div class="pitch-goal bottom-goal"></div>
+            <!-- Slots 3-5-2 generados por JS -->
+            <div class="slots-layer" id="slotsA"></div>
+          </div>
+        </article>
+
+        <!-- Cancha B -->
+        <article class="pitch-card">
+          <div class="pitch-header team-b-header">
+            <div>
+              <h2 id="teamBName">Equipo B — Naranja</h2>
+              <span class="formation-tag">Formación 3-5-2</span>
+            </div>
+            <span class="team-count"><strong id="countB">0</strong>/11</span>
+          </div>
+          <div class="hockey-pitch" id="pitchB" data-team="B">
+            <div class="pitch-border"></div>
+            <div class="pitch-halfway"></div>
+            <div class="pitch-23 top-23"></div>
+            <div class="pitch-23 bottom-23"></div>
+            <div class="pitch-d top-d"></div>
+            <div class="pitch-d bottom-d"></div>
+            <div class="pitch-goal top-goal"></div>
+            <div class="pitch-goal bottom-goal"></div>
+            <div class="slots-layer" id="slotsB"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Banco de Suplentes / Lista de Espera -->
+      <section class="bench-card" id="benchSection">
+        <div class="bench-header">
+          <h3>🪑 Banco de Suplentes / Rotación (<span id="benchCount">0</span>)</h3>
+          <span class="bench-sub">Jugadores confirmados extra listos para rotar</span>
+        </div>
+        <div id="benchList" class="bench-list">
+          <p class="empty-bench">Todavía no hay jugadores en el banco.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>Pizarra oficial del partido • Actualización automática</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal Edición de Jugador (Solo modo /choco) -->
+  <div id="playerModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="playerModal"></div>
+    <div class="modal-box">
+      <h3 id="modalTitle">Editar Jugador</h3>
+      <form id="editSlotForm">
+        <input type="hidden" id="editTeam" />
+        <input type="hidden" id="editSlotId" />
+        <div class="form-field">
+          <label for="editName">Nombre o Apodo</label>
+          <input type="text" id="editName" required placeholder="Nombre del jugador" />
+        </div>
+        <div class="form-field">
+          <label for="editNumber">Número de camiseta (opcional)</label>
+          <input type="number" id="editNumber" min="1" max="99" placeholder="Ej: 7" />
+        </div>
+        <div class="form-field" id="swapField">
+          <label for="swapTarget">Mover / Intercambiar con otro puesto</label>
+          <select id="swapTarget"></select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btnRemovePlayer" class="btn btn-danger">Quitar</button>
+          <div class="right-btns">
+            <button type="button" class="btn btn-ghost" data-close="playerModal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Datos del Partido (Solo modo /choco) -->
+  <div id="eventModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="eventModal"></div>
+    <div class="modal-box">
+      <h3>⚙️ Configurar Partido</h3>
+      <form id="eventForm">
+        <div class="form-field">
+          <label for="inputEventTitle">Título del Evento</label>
+          <input type="text" id="inputEventTitle" required />
+        </div>
+        <div class="form-field">
+          <label for="inputEventMeta">Fecha, Hora y Sede</label>
+          <input type="text" id="inputEventMeta" required />
+        </div>
+        <div class="form-field">
+          <label for="inputTeamAName">Nombre Equipo 1 (Cancha Izquierda)</label>
+          <input type="text" id="inputTeamAName" required />
+        </div>
+        <div class="form-field">
+          <label for="inputTeamBName">Nombre Equipo 2 (Cancha Derecha)</label>
+          <input type="text" id="inputTeamBName" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btnResetAll" class="btn btn-danger">Vaciar Canchas</button>
+          <div class="right-btns">
+            <button type="button" class="btn btn-ghost" data-close="eventModal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Firebase Nube (Solo modo /choco) -->
+  <div id="cloudModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="cloudModal"></div>
+    <div class="modal-box">
+      <h3>☁️ Sincronización en Vivo (Firebase Gratis)</h3>
+      <p class="modal-desc">
+        Para que tus amigos vean los cambios en tiempo real desde internet, pegá la URL de tu <strong>Firebase Realtime Database</strong> (es 100% gratis, sin tarjeta).
+      </p>
+      <form id="cloudForm">
+        <div class="form-field">
+          <label for="firebaseUrl">URL de Firebase Realtime Database</label>
+          <input type="url" id="firebaseUrl" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" />
+        </div>
+        <p class="hint-text">
+          Tip: En el código (<code>app.js</code>) también podés dejar pegada esta URL en <code>DEFAULT_FIREBASE_URL</code> para que todos los que entren al link la usen directo sin configurar nada.
+        </p>
+        <div class="modal-actions">
+          <span></span>
+          <div class="right-btns">
+            <button type="button" class="btn btn-ghost" data-close="cloudModal">Cerrar</button>
+            <button type="submit" class="btn btn-primary">Conectar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Redirigiendo...</title>
+  <script>
+    // Si alguien entra a /choco sin barra final o a una subruta, GitHub Pages cae aquí.
+    const path = window.location.pathname.toLowerCase();
+    if (path.endsWith('/choco') || path.includes('/choco/')) {
+      const base = path.split('/choco')[0];
+      window.location.replace(base + '/choco/');
+    } else {
+      window.location.replace('/');
+    }
+  </script>
+</head>
+<body></body>
+</html>
